@@ -1,1 +1,36 @@
+name: Build APK KontrolHP AI
 
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Decode dan ekstrak proyek
+        run: tr -d '\r\n' < kontrolhp_zip_b64.txt | base64 -d > KontrolHP.zip && unzip -o KontrolHP.zip -d project
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+      - name: Build Debug APK
+        working-directory: project/KontrolHP_Voice_Android
+        run: gradle assembleDebug --stacktrace
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KontrolHP-AI-APK
+          path: project/KontrolHP_Voice_Android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
