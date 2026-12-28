@@ -13,7 +13,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Decode dan ekstrak proyek
-        run: tr -d '\r\n' < kontrolhp_v3_b64.txt | base64 -d > KontrolHP.zip && unzip -o KontrolHP.zip -d project
+        run: tr -d '\r\n' < kontrolhp_v4_b64.txt | base64 -d > KontrolHP.zip && unzip -o KontrolHP.zip -d project
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
